@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ฟอร์มชั่งไก่ตัวเมีย</title>
+
+  <!-- ตั้งค่าไอคอนและ PWA สำหรับ iPhone / Android -->
+  <link rel="apple-touch-icon" href="./icon-512.png.JPEG" />
+  <link rel="icon" type="image/jpeg" href="./icon-512.png.JPEG" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ชั่งไก่ตัวเมีย" />
+  <meta name="theme-color" content="#F59E0B" />
+
+  <style>
+    /* Design tokens & base reset */
+    :root {
+      --bg: #FFFDF5;
+      --surface: #FFFFFF;
+      --cream: #FEF9E7;
+      --amber: #F59E0B;
+      --amber-dark: #B45309;
+      --ink: #111827;
+      --muted: #4B5563;
+      --line: #CBD5E1;
+      --grid-line: #111827;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Noto Sans Thai", "Inter", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 12px;
+    }
+
+    /* Sticky top header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 253, 245, 0.97);
+      border-bottom: 1.5px solid var(--line);
+      backdrop-filter: blur(6px);
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: #FEF3C7;
+      color: var(--amber-dark);
+      font-weight: 800;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1.5px solid #F59E0B;
+    }
+    .brand-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .tab-btn {
+      border: 1.5px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #FFFFFF;
+    }
+
+    /* Main layout with keypad clearance */
+    .main-pad {
+      padding: 14px 0 300px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1.5px solid #D1D5DB;
+      border-radius: 20px;
+      padding: 15px;
+      box-shadow: 0 2px 10px rgba(17, 24, 39, 0.05);
+      margin-bottom: 14px;
+    }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .pill-note {
+      background: #FEF3C7;
+      color: var(--amber-dark);
+      border: 1px solid #F59E0B;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .grid-fields {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (min-width: 640px) {
+      .grid-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (min-width: 900px) {
+      .grid-fields {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+    .field-box {
+      background: var(--cream);
+      border: 1.5px solid #D1D5DB;
+      border-radius: 16px;
+      padding: 12px;
+    }
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+    .field-input {
+      width: 100%;
+      border: 1.5px solid #9CA3AF;
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .field-hint {
+      margin-top: 5px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--amber-dark);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    @media (min-width: 768px) {
+      .row-2 {
+        grid-template-columns: 2fr 1fr;
+      }
+    }
+    .btn-row-5 {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .btn-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .choice-btn {
+      border: 1.5px solid #9CA3AF;
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 10px 6px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .choice-btn.active {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #FFFFFF;
+    }
+    .side-btn.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .valve-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+    @media (min-width: 768px) {
+      .valve-grid {
+        grid-template-columns: repeat(14, minmax(0, 1fr));
+      }
+    }
+    .valve-btn {
+      border: 1.5px solid #9CA3AF;
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 10px 0;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .valve-btn.active {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #FFFFFF;
+    }
+
+    .stats-3 {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (min-width: 640px) {
+      .stats-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    .stat-box {
+      background: var(--bg);
+      border: 1.5px solid #9CA3AF;
+      border-radius: 16px;
+      padding: 12px;
+    }
+    .stat-box.dark {
+      background: #F3F4F6;
+      border-color: var(--ink);
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 800;
+    }
+    .stat-val {
+      font-size: 24px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+    .stat-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .primary-btn {
+      background: var(--amber);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 16px;
+      padding: 12px 22px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .primary-btn:hover {
+      background: #D97706;
+    }
+    .soft-btn {
+      border: 1.5px solid #9CA3AF;
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .danger-btn {
+      border: 1.5px solid #DC2626;
+      background: #FEF2F2;
+      color: #B91C1C;
+      border-radius: 12px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .dark-btn {
+      border: none;
+      background: var(--ink);
+      color: #FFFFFF;
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Screen 2 top controls */
+    .s2-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .s2-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .badge-dark {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .badge-light {
+      background: var(--cream);
+      border: 1.5px solid var(--ink);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .valve-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+    .v-pill {
+      flex-shrink: 0;
+      border: 1.5px solid #9CA3AF;
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 11px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .v-pill.active {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #FFFFFF;
+    }
+
+    .export-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 8px;
+      border-top: 1.5px solid #E5E7EB;
+      padding-top: 10px;
+    }
+    @media (min-width: 640px) {
+      .export-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    .exp-copy {
+      border: 2px solid var(--ink);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .exp-xls {
+      border: none;
+      background: #047857;
+      color: #FFFFFF;
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .exp-pdf {
+      border: none;
+      background: var(--amber);
+      color: #FFFFFF;
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Editable export filename row */
+    .file-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      background: var(--cream);
+      border: 1.5px solid #D1D5DB;
+      border-radius: 14px;
+      padding: 8px 10px;
+    }
+    .file-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .file-input {
+      flex: 1 1 200px;
+      min-width: 0;
+      border: 1.5px solid #9CA3AF;
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    /* Stacked 60-row sheets & high-contrast matrix */
+    .sheet-card {
+      background: var(--surface);
+      border: 2px solid var(--grid-line);
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #E5E7EB;
+      border-bottom: 2px solid var(--grid-line);
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .table-scroll {
+      overflow-x: auto;
+      width: 100%;
+    }
+    table.grid-tbl {
+      border-collapse: collapse;
+      width: max-content;
+      min-width: 100%;
+      font-size: 13px;
+    }
+    table.grid-tbl th,
+    table.grid-tbl td {
+      border: 1.5px solid var(--grid-line);
+      text-align: center;
+      padding: 7px 6px;
+      min-width: 58px;
+      height: 33px;
+      font-weight: 800;
+    }
+    table.grid-tbl th:first-child,
+    table.grid-tbl td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 5;
+      min-width: 50px;
+      background: #F3F4F6;
+      font-weight: 800;
+    }
+    table.grid-tbl thead th {
+      position: sticky;
+      top: 0;
+      z-index: 6;
+      background: #E5E7EB;
+      font-weight: 800;
+    }
+    table.grid-tbl thead th.active-col {
+      background: var(--amber);
+      color: #FFFFFF;
+    }
+    table.grid-tbl td.active-cell {
+      background: #FDE047;
+      color: var(--ink);
+      outline: 3px solid var(--amber-dark);
+      outline-offset: -3px;
+    }
+    .sheet-summary {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      background: #F9FAFB;
+      border-top: 2px solid var(--grid-line);
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    /* Strictly contained 12-button 3x4 keypad (0-9, ก่อน, ลบ, Enter) */
+    .keypad-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      width: 100%;
+      max-width: 100vw;
+      background: rgba(255, 253, 245, 0.99);
+      border-top: 2px solid var(--grid-line);
+      padding: 8px 10px calc(18px + env(safe-area-inset-bottom));
+      box-shadow: 0 -6px 18px rgba(17, 24, 39, 0.16);
+    }
+    .keypad-box {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .k-btn {
+      width: 100%;
+      min-height: 44px;
+      border-radius: 11px;
+      border: 1.5px solid var(--grid-line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .k-btn.prev {
+      background: #E5E7EB;
+      font-size: 14px;
+    }
+    .k-btn.del {
+      background: #FEF2F2;
+      border-color: #DC2626;
+      color: #B91C1C;
+      font-size: 14px;
+    }
+    .k-btn.enter {
+      grid-column: 1 / -1;
+      background: var(--amber);
+      border-color: var(--amber-dark);
+      color: #FFFFFF;
+      font-size: 16px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-160%);
+      z-index: 80;
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 800;
+      transition: transform 0.2s ease;
+      pointer-events: none;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Print fallback modal */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(17, 24, 39, 0.65);
+      padding: 12px;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-bg.open {
+      display: flex;
+    }
+    .modal-panel {
+      width: 100%;
+      max-width: 820px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 16px;
+      border: 1.5px solid var(--grid-line);
+    }
+    .hidden {
+      display: none !important;
+    }
+
+    @media print {
+      .topbar, .keypad-wrap, .no-print {
+        display: none !important;
+      }
+      .main-pad {
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast">พร้อมใช้งาน</div>
+
+  <!-- Top Navigation Header -->
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">เมีย</div>
+        <div style="min-width:0;">
+          <h1 class="brand-title">ฟอร์มชั่งไก่ตัวเมีย</h1>
+          <p id="headerMeta" class="brand-sub">เล้า 2 • Week 4 • 2026-12-26</p>
+        </div>
+      </div>
+      <div class="nav-tabs">
+        <button id="tab1" type="button" class="tab-btn active" data-action="screen" data-screen="1" onclick="appGoScreen(1)">1. ตั้งค่า</button>
+        <button id="tab2" type="button" class="tab-btn" data-action="screen" data-screen="2" onclick="appGoScreen(2)">2. ตารางกรอก</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap main-pad">
+    <!-- SCREEN 1: Minimal Setup -->
+    <section id="screen1">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">ตั้งค่ารอบชั่ง</h2>
+          <span class="pill-note">60 แถว / แผ่น</span>
+        </div>
+
+        <div class="grid-fields">
+          <div class="field-box">
+            <label class="field-label" for="inputDate">วันที่</label>
+            <input id="inputDate" type="date" class="field-input" onchange="appSetDate(this.value)" />
+          </div>
+
+          <div class="field-box">
+            <label class="field-label" for="inputWeek">สัปดาห์ (ตัวเลข)</label>
+            <input id="inputWeek" type="number" min="1" max="99" inputmode="numeric" class="field-input" oninput="appSetWeek(this.value)" />
+            <div id="weekPreview" class="field-hint">แสดงผล: Week 4</div>
+          </div>
+
+          <div class="field-box">
+            <label class="field-label" for="inputCagesPerValve">จำนวนกรงต่อวาล์ว</label>
+            <input id="inputCagesPerValve" type="number" min="0" max="500" inputmode="numeric" class="field-input" oninput="appSetCages(this.value)" />
+          </div>
+
+          <div class="field-box">
+            <label class="field-label" for="inputBirdsPerCage">จำนวนไก่ต่อกรง</label>
+            <input id="inputBirdsPerCage" type="number" min="0" max="500" inputmode="numeric" class="field-input" oninput="appSetBirds(this.value)" />
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field-box">
+            <label class="field-label">เล้า (2–6)</label>
+            <div class="btn-row-5">
+              <button type="button" data-house="2" class="choice-btn house-btn" onclick="appSelectHouse(2)">เล้า 2</button>
+              <button type="button" data-house="3" class="choice-btn house-btn" onclick="appSelectHouse(3)">เล้า 3</button>
+              <button type="button" data-house="4" class="choice-btn house-btn" onclick="appSelectHouse(4)">เล้า 4</button>
+              <button type="button" data-house="5" class="choice-btn house-btn" onclick="appSelectHouse(5)">เล้า 5</button>
+              <button type="button" data-house="6" class="choice-btn house-btn" onclick="appSelectHouse(6)">เล้า 6</button>
+            </div>
+          </div>
+
+          <div id="sideCard" class="field-box hidden">
+            <label class="field-label">ฝั่ง (เฉพาะเล้า 4–6)</label>
+            <div class="btn-row-2">
+              <button type="button" data-side="A" class="choice-btn side-btn" onclick="appSelectSide('A')">ฝั่ง A</button>
+              <button type="button" data-side="B" class="choice-btn side-btn" onclick="appSelectSide('B')">ฝั่ง B</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-box" style="margin-top:12px;">
+          <div class="card-head" style="margin-bottom:8px;">
+            <span class="field-label" style="margin:0;">เลือกวาล์ว (1–14)</span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="soft-btn" onclick="appSelectAllValves()">เลือกทั้งหมด</button>
+              <button type="button" class="danger-btn" onclick="appClearValveSelection()">ล้างวาล์ว</button>
+            </div>
+          </div>
+          <div id="valveToggleGrid" class="valve-grid"></div>
+        </div>
+
+        <div class="stats-3">
+          <div class="stat-box">
+            <div class="stat-label">วาล์วที่เลือก</div>
+            <div id="statValveCount" class="stat-val">0</div>
+            <div id="statValveList" class="stat-sub">ยังไม่เลือก</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">ยอดไก่ต่อวาล์ว</div>
+            <div id="statBirdsPerValve" class="stat-val">90</div>
+            <div id="statFormula" class="stat-sub">6 × 15 = 90 ตัว/วาล์ว</div>
+          </div>
+          <div class="stat-box dark">
+            <div class="stat-label">จำนวนแผ่นกระดาษ</div>
+            <div id="statSheetCount" class="stat-val">2</div>
+            <div id="statSheetRange" class="stat-sub">แผ่นละ 60 แถว (1–120)</div>
+          </div>
+        </div>
+
+        <div class="footer-actions">
+          <div id="storageKeyLabel" class="brand-sub">คีย์: chicken_weight_female_v2:L2</div>
+          <button type="button" class="primary-btn" onclick="appGoScreen(2)">ไปหน้าตารางกรอก →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: Data Entry Matrix -->
+    <section id="screen2" class="hidden">
+      <div class="card" style="padding:12px;">
+        <div class="s2-top">
+          <div class="s2-badges">
+            <span id="cursorBadge" class="badge-dark">ว.1 • แถว 1</span>
+            <span class="badge-light">ค่า: <strong id="cursorVal">ว่าง</strong></span>
+            <span id="sheetBadge" class="badge-light">แผ่น 1/2</span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="danger-btn" onclick="appClearActiveValve()">ล้างวาล์วนี้</button>
+            <button type="button" class="dark-btn" onclick="appGoScreen(1)">เสร็จสิ้น</button>
+          </div>
+        </div>
+
+        <div id="valveStrip" class="valve-strip"></div>
+
+        <div class="file-row">
+          <label class="file-label" for="exportFilenameInput">ชื่อไฟล์ส่งออก</label>
+          <input id="exportFilenameInput" type="text" class="file-input" placeholder="เช่น female-chicken-L2-Week4-2026-12-26" oninput="appSetExportFilename(this.value)" />
+          <button type="button" class="soft-btn" onclick="appResetExportFilename()">ค่าเริ่มต้น</button>
+        </div>
+
+        <div class="export-grid">
+          <button type="button" class="exp-copy" onclick="appCopyValve()">ก๊อปตัวเลขวาล์ว</button>
+          <button type="button" class="exp-xls" onclick="appExportExcel()">ส่งออก Excel (.xls)</button>
+          <button type="button" class="exp-pdf" onclick="appExportPdf()">ดาวน์โหลด PDF แนวตั้ง (A4)</button>
+        </div>
+
+        <div class="s2-top" style="margin-top:8px;margin-bottom:0;">
+          <span id="exportStatus" class="brand-sub">A4 แนวตั้งสไตล์ตัวผู้ • ช่องว่างคงไว้</span>
+          <button type="button" class="soft-btn" onclick="appOpenFallback()">หน้าต่างพิมพ์สำรอง</button>
+        </div>
+      </div>
+
+      <div id="sheetsContainer"></div>
+    </section>
+  </main>
+
+  <!-- Fixed 12-button 3x4 keypad (0-9, ก่อน, ลบ, Enter) -->
+  <div id="keypadWrap" class="keypad-wrap hidden no-print">
+    <div class="keypad-box">
+      <button type="button" class="k-btn" onclick="appDigit('1')">1</button>
+      <button type="button" class="k-btn" onclick="appDigit('2')">2</button>
+      <button type="button" class="k-btn" onclick="appDigit('3')">3</button>
+
+      <button type="button" class="k-btn" onclick="appDigit('4')">4</button>
+      <button type="button" class="k-btn" onclick="appDigit('5')">5</button>
+      <button type="button" class="k-btn" onclick="appDigit('6')">6</button>
+
+      <button type="button" class="k-btn" onclick="appDigit('7')">7</button>
+      <button type="button" class="k-btn" onclick="appDigit('8')">8</button>
+      <button type="button" class="k-btn" onclick="appDigit('9')">9</button>
+
+      <button type="button" class="k-btn prev" onclick="appPrev()">ก่อน</button>
+      <button type="button" class="k-btn" onclick="appDigit('0')">0</button>
+      <button type="button" class="k-btn del" onclick="appBackspace()">ลบ</button>
+
+      <button type="button" class="k-btn enter" onclick="appEnter()">Enter</button>
+    </div>
+  </div>
+
+  <!-- Fallback print modal -->
+  <div id="fallbackModal" class="modal-bg no-print">
+    <div class="modal-panel">
+      <div class="card-head" style="border-bottom:1.5px solid #E5E7EB;padding-bottom:10px;">
+        <div>
+          <h3 class="card-title" style="font-size:16px;">ตัวอย่างก่อนพิมพ์สำรอง (A4 แนวตั้ง)</h3>
+          <p class="brand-sub">ใช้กรณีต้องการเรียกกล่องพิมพ์ของระบบ</p>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="primary-btn" style="padding:8px 14px;font-size:13px;" onclick="appSystemPrint()">เรียกพิมพ์ระบบ</button>
+          <button type="button" class="soft-btn" onclick="appCloseFallback()">ปิด</button>
+        </div>
+      </div>
+      <div id="fallbackPages" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_PREFIX = 'chicken_weight_female_v2';
+      const VALVES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
+      const ROWS_PER_SHEET = 60;
+      const SIDE_HOUSES = new Set([4, 5, 6]);
+
+      const state = {
+        screen: 1,
+        house: 2,
+        side: 'A',
+        date: '2026-12-26',
+        week: '4',
+        cagesPerValve: 6,
+        birdsPerCage: 15,
+        selectedValves: [1, 2, 3, 4, 5, 6, 7],
+        cursorValve: 1,
+        cursorRow: 1,
+        exportFilename: '',
+        grid: {}
+      };
+
+      function hasSide(h) {
+        return SIDE_HOUSES.has(Number(h));
+      }
+
+      function storageKey(h, s) {
+        const hn = Number(h);
+        return hasSide(hn) ? `${STORAGE_PREFIX}:L${hn}:${s}` : `${STORAGE_PREFIX}:L${hn}`;
+      }
+
+      function houseLabel(h, s) {
+        const hn = Number(h);
+        return hasSide(hn) ? `เล้า ${hn} ฝั่ง ${s}` : `เล้า ${hn}`;
+      }
+
+      function weekText(w) {
+        const digits = String(w ?? '').replace(/\D+/g, '');
+        return digits ? `Week ${digits}` : 'Week -';
+      }
+
+      function defaultExportBasename() {
+        const slug = hasSide(state.house) ? `L${state.house}-${state.side}` : `L${state.house}`;
+        const wkDigits = String(state.week ?? '').replace(/\D+/g, '');
+        const wkPart = wkDigits ? `Week${wkDigits}` : 'Week';
+        return `female-chicken-${slug}-${wkPart}-${state.date}`;
+      }
+
+      function sanitizeBasename(name) {
+        const cleaned = String(name ?? '')
+          .replace(/\.(xls|xlsx|pdf)$/i, '')
+          .replace(/[\\/:*?"<>|]+/g, '-')
+          .replace(/\s+/g, '-')
+          .replace(/-+/g, '-')
+          .replace(/^-|-$/g, '')
+          .trim();
+        return cleaned || defaultExportBasename();
+      }
+
+      function toast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove('show'), 2000);
+      }
+
+      function save() {
+        try {
+          localStorage.setItem(storageKey(state.house, state.side), JSON.stringify({
+            date: state.date,
+            week: state.week,
+            cagesPerValve: state.cagesPerValve,
+            birdsPerCage: state.birdsPerCage,
+            selectedValves: state.selectedValves,
+            cursorValve: state.cursorValve,
+            cursorRow: state.cursorRow,
+            exportFilename: state.exportFilename,
+            grid: state.grid
+          }));
+        } catch (e) {
+          // Ignore storage errors safely
+        }
+      }
+
+      function load(h, s) {
+        state.grid = {};
+        state.cursorValve = 1;
+        state.cursorRow = 1;
+        state.exportFilename = '';
+        try {
+          const raw = localStorage.getItem(storageKey(h, s));
+          if (!raw) return;
+          const p = JSON.parse(raw);
+          if (!p || typeof p !== 'object') return;
+          state.date = typeof p.date === 'string' && p.date ? p.date : '2026-12-26';
+          state.week = String(p.week ?? '').replace(/\D+/g, '') || '4';
+          state.cagesPerValve = Math.max(0, Number(p.cagesPerValve) || 0);
+          state.birdsPerCage = Math.max(0, Number(p.birdsPerCage) || 0);
+          if (Array.isArray(p.selectedValves)) {
+            state.selectedValves = p.selectedValves.map(Number).filter((v) => VALVES.includes(v));
+          }
+          if (VALVES.includes(Number(p.cursorValve))) state.cursorValve = Number(p.cursorValve);
+          if (Number(p.cursorRow) >= 1) state.cursorRow = Number(p.cursorRow);
+          if (typeof p.exportFilename === 'string') state.exportFilename = p.exportFilename;
+          if (p.grid && typeof p.grid === 'object') state.grid = p.grid;
+        } catch (e) {
+          state.grid = {};
+        }
+      }
+
+      function birdsPerValve() {
+        return (Number(state.cagesPerValve) || 0) * (Number(state.birdsPerCage) || 0);
+      }
+
+      function maxFilledRow() {
+        let maxR = 0;
+        for (const [k, v] of Object.entries(state.grid)) {
+          if (v !== undefined && v !== null && String(v).trim() !== '') {
+            const r = Number(String(k).split('-')[0]);
+            if (r > maxR) maxR = r;
+          }
+        }
+        return maxR;
+      }
+
+      function sheetCount() {
+        const byTarget = Math.ceil(birdsPerValve() / ROWS_PER_SHEET);
+        const byData = Math.ceil(maxFilledRow() / ROWS_PER_SHEET);
+        return Math.max(1, byTarget, byData);
+      }
+
+      function summaryStats() {
+        let count = 0;
+        let sum = 0;
+        let min = null;
+        let max = null;
+        for (const v of Object.values(state.grid)) {
+          if (v === undefined || v === null || String(v).trim() === '') continue;
+          const n = Number(v);
+          if (!Number.isFinite(n)) continue;
+          count++;
+          sum += n;
+          min = min === null ? n : Math.min(min, n);
+          max = max === null ? n : Math.max(max, n);
+        }
+        return { count, min, max, avg: count ? Math.round(sum / count) : 0 };
+      }
+
+      function renderHeader() {
+        document.getElementById('headerMeta').textContent =
+          `${houseLabel(state.house, state.side)} • ${weekText(state.week)} • ${state.date}`;
+        document.getElementById('tab1').classList.toggle('active', state.screen === 1);
+        document.getElementById('tab2').classList.toggle('active', state.screen === 2);
+      }
+
+      function renderScreen1() {
+        document.getElementById('inputDate').value = state.date;
+        document.getElementById('inputWeek').value = state.week;
+        document.getElementById('weekPreview').textContent = `แสดงผล: ${weekText(state.week)}`;
+        document.getElementById('inputCagesPerValve').value = state.cagesPerValve;
+        document.getElementById('inputBirdsPerCage').value = state.birdsPerCage;
+
+        document.querySelectorAll('.house-btn').forEach((b) => {
+          b.classList.toggle('active', Number(b.dataset.house) === state.house);
+        });
+
+        const sideCard = document.getElementById('sideCard');
+        if (hasSide(state.house)) {
+          sideCard.classList.remove('hidden');
+          document.querySelectorAll('.side-btn').forEach((b) => {
+            b.classList.toggle('active', b.dataset.side === state.side);
+          });
+        } else {
+          sideCard.classList.add('hidden');
+        }
+
+        const grid = document.getElementById('valveToggleGrid');
+        const set = new Set(state.selectedValves);
+        grid.innerHTML = VALVES.map((v) =>
+          `<button type="button" class="valve-btn ${set.has(v) ? 'active' : ''}" data-valve="${v}" onclick="appToggleValve(${v})">${v}</button>`
+        ).join('');
+
+        const bpv = birdsPerValve();
+        const sheets = sheetCount();
+        document.getElementById('statValveCount').textContent = String(state.selectedValves.length);
+        document.getElementById('statValveList').textContent =
+          state.selectedValves.length ? state.selectedValves.map((v) => `ว.${v}`).join(', ') : 'ยังไม่เลือก';
+        document.getElementById('statBirdsPerValve').textContent = String(bpv);
+        document.getElementById('statFormula').textContent = `${state.cagesPerValve} × ${state.birdsPerCage} = ${bpv} ตัว/วาล์ว`;
+        document.getElementById('statSheetCount').textContent = String(sheets);
+        document.getElementById('statSheetRange').textContent = `แผ่นละ 60 แถว (1–${sheets * ROWS_PER_SHEET})`;
+        document.getElementById('storageKeyLabel').textContent = `คีย์: ${storageKey(state.house, state.side)}`;
+      }
+
+      // Delta-based auto-scroll: only scroll the minimal delta when clipped
+      function scrollActiveCellDelta() {
+        const align = () => {
+          const cell = document.querySelector('table.grid-tbl td.active-cell');
+          const keypad = document.getElementById('keypadWrap');
+          const header = document.querySelector('.topbar');
+          if (!cell) return;
+
+          const cellRect = cell.getBoundingClientRect();
+          const keypadTop = (keypad && !keypad.classList.contains('hidden'))
+            ? keypad.getBoundingClientRect().top
+            : window.innerHeight;
+          const headerBottom = (header ? header.getBoundingClientRect().bottom : 56) + 42;
+
+          let deltaY = 0;
+          if (cellRect.bottom > keypadTop - 8) {
+            deltaY = cellRect.bottom - (keypadTop - 8);
+          } else if (cellRect.top < headerBottom) {
+            deltaY = cellRect.top - headerBottom;
+          }
+
+          if (deltaY !== 0) {
+            window.scrollBy({ top: deltaY, left: 0, behavior: 'auto' });
+          }
+
+          const scroller = cell.closest('.table-scroll');
+          if (scroller) {
+            const sRect = scroller.getBoundingClientRect();
+            const stickyLeftW = 50;
+            let deltaX = 0;
+            if (cellRect.right > sRect.right - 8) {
+              deltaX = cellRect.right - (sRect.right - 8);
+            } else if (cellRect.left < sRect.left + stickyLeftW + 4) {
+              deltaX = cellRect.left - (sRect.left + stickyLeftW + 4);
+            }
+            if (deltaX !== 0) {
+              scroller.scrollLeft = Math.max(0, scroller.scrollLeft + deltaX);
+            }
+          }
+        };
+
+        requestAnimationFrame(() => {
+          align();
+          requestAnimationFrame(align);
+        });
+      }
+
+      function renderScreen2(shouldScroll) {
+        const sheets = sheetCount();
+        const sum = summaryStats();
+        const curKey = `${state.cursorRow}-${state.cursorValve}`;
+        const curVal = state.grid[curKey];
+        const curSheet = Math.floor((state.cursorRow - 1) / ROWS_PER_SHEET) + 1;
+
+        document.getElementById('cursorBadge').textContent = `ว.${state.cursorValve} • แถว ${state.cursorRow}`;
+        document.getElementById('cursorVal').textContent = curVal !== undefined && curVal !== '' ? String(curVal) : 'ว่าง';
+        document.getElementById('sheetBadge').textContent = `แผ่น ${curSheet}/${sheets}`;
+
+        document.getElementById('valveStrip').innerHTML = VALVES.map((v) =>
+          `<button type="button" class="v-pill ${v === state.cursorValve ? 'active' : ''}" onclick="appPickValve(${v})">ว.${v}</button>`
+        ).join('');
+
+        const fileInput = document.getElementById('exportFilenameInput');
+        if (fileInput && document.activeElement !== fileInput) {
+          fileInput.value = state.exportFilename || defaultExportBasename();
+        }
+
+        const minTxt = sum.min !== null ? sum.min : '-';
+        const maxTxt = sum.max !== null ? sum.max : '-';
+        const container = document.getElementById('sheetsContainer');
+        let html = '';
+
+        for (let s = 0; s < sheets; s++) {
+          const start = s * ROWS_PER_SHEET + 1;
+          const end = (s + 1) * ROWS_PER_SHEET;
+          html += `<div class="sheet-card">`;
+          html += `<div class="sheet-head"><span>แถวที่ ${start} – ${end}</span><span>แผ่น ${s + 1}/${sheets}</span></div>`;
+          html += `<div class="table-scroll"><table class="grid-tbl"><thead><tr><th>ที่</th>`;
+          for (const v of VALVES) {
+            html += `<th class="${v === state.cursorValve ? 'active-col' : ''}">ว.${v}</th>`;
+          }
+          html += `</tr></thead><tbody>`;
+          for (let i = 0; i < ROWS_PER_SHEET; i++) {
+            const r = start + i;
+            html += `<tr><td>${r}</td>`;
+            for (const v of VALVES) {
+              const raw = state.grid[`${r}-${v}`];
+              const txt = raw !== undefined && raw !== null && String(raw) !== '' ? String(raw) : '';
+              const active = r === state.cursorRow && v === state.cursorValve;
+              html += `<td class="${active ? 'active-cell' : ''}" data-r="${r}" data-v="${v}" onclick="appPickCell(${r},${v})">${txt}</td>`;
+            }
+            html += `</tr>`;
+          }
+          html += `</tbody></table></div>`;
+          html += `<div class="sheet-summary"><span>จำนวนตัว: ${sum.count}</span><span>ต่ำสุด: ${minTxt}</span><span>สูงสุด: ${maxTxt}</span><span>เฉลี่ย: ${sum.avg}</span></div>`;
+          html += `</div>`;
+        }
+        container.innerHTML = html;
+
+        if (shouldScroll) {
+          scrollActiveCellDelta();
+        }
+      }
+
+      // Global inline + delegated handlers
+      window.appGoScreen = function (n) {
+        save();
+        state.screen = n === 2 ? 2 : 1;
+        document.getElementById('screen1').classList.toggle('hidden', state.screen !== 1);
+        document.getElementById('screen2').classList.toggle('hidden', state.screen !== 2);
+        document.getElementById('keypadWrap').classList.toggle('hidden', state.screen !== 2);
+        renderHeader();
+        if (state.screen === 1) renderScreen1();
+        else renderScreen2(true);
+      };
+
+      window.appSetDate = function (val) {
+        state.date = val || '2026-12-26';
+        save();
+        renderHeader();
+      };
+
+      window.appSetWeek = function (val) {
+        state.week = String(val ?? '').replace(/\D+/g, '');
+        save();
+        renderHeader();
+        renderScreen1();
+      };
+
+      window.appSetCages = function (val) {
+        state.cagesPerValve = Math.max(0, Number(val) || 0);
+        save();
+        renderScreen1();
+      };
+
+      window.appSetBirds = function (val) {
+        state.birdsPerCage = Math.max(0, Number(val) || 0);
+        save();
+        renderScreen1();
+      };
+
+      window.appSelectHouse = function (h) {
+        save();
+        state.house = Number(h);
+        if (!hasSide(state.house)) state.side = 'A';
+        load(state.house, state.side);
+        renderHeader();
+        renderScreen1();
+      };
+
+      window.appSelectSide = function (s) {
+        save();
+        state.side = s === 'B' ? 'B' : 'A';
+        load(state.house, state.side);
+        renderHeader();
+        renderScreen1();
+      };
+
+      window.appToggleValve = function (v) {
+        const set = new Set(state.selectedValves);
+        if (set.has(v)) set.delete(v);
+        else set.add(v);
+        state.selectedValves = Array.from(set).sort((a, b) => a - b);
+        save();
+        renderScreen1();
+      };
+
+      window.appSelectAllValves = function () {
+        state.selectedValves = [...VALVES];
+        save();
+        renderScreen1();
+      };
+
+      window.appClearValveSelection = function () {
+        state.selectedValves = [];
+        save();
+        renderScreen1();
+      };
+
+      window.appPickValve = function (v) {
+        state.cursorValve = v;
+        save();
+        renderScreen2(true);
+      };
+
+      window.appPickCell = function (r, v) {
+        state.cursorRow = r;
+        state.cursorValve = v;
+        save();
+        renderScreen2(true);
+      };
+
+      window.appDigit = function (d) {
+        const k = `${state.cursorRow}-${state.cursorValve}`;
+        const cur = String(state.grid[k] || '');
+        if (cur.length >= 5) return;
+        state.grid[k] = cur + d;
+        save();
+        renderScreen2(false);
+      };
+
+      window.appBackspace = function () {
+        const k = `${state.cursorRow}-${state.cursorValve}`;
+        const cur = String(state.grid[k] || '');
+        if (!cur) return;
+        const next = cur.slice(0, -1);
+        if (next) state.grid[k] = next;
+        else delete state.grid[k];
+        save();
+        renderScreen2(false);
+      };
+
+      window.appEnter = function () {
+        const maxR = sheetCount() * ROWS_PER_SHEET;
+        state.cursorRow = state.cursorRow < maxR ? state.cursorRow + 1 : 1;
+        save();
+        renderScreen2(true);
+      };
+
+      window.appPrev = function () {
+        const maxR = sheetCount() * ROWS_PER_SHEET;
+        state.cursorRow = state.cursorRow > 1 ? state.cursorRow - 1 : maxR;
+        save();
+        renderScreen2(true);
+      };
+
+      window.appClearActiveValve = function () {
+        const v = state.cursorValve;
+        for (const k of Object.keys(state.grid)) {
+          if (Number(k.split('-')[1]) === v) delete state.grid[k];
+        }
+        save();
+        renderScreen2(true);
+        toast(`ล้างวาล์ว ${v} แล้ว`);
+      };
+
+      window.appSetExportFilename = function (val) {
+        state.exportFilename = String(val ?? '');
+        save();
+      };
+
+      window.appResetExportFilename = function () {
+        state.exportFilename = defaultExportBasename();
+        save();
+        const fileInput = document.getElementById('exportFilenameInput');
+        if (fileInput) fileInput.value = state.exportFilename;
+        toast('รีเซ็ตชื่อไฟล์เป็นค่าเริ่มต้นแล้ว');
+      };
+
+      window.appCopyValve = function () {
+        const v = state.cursorValve;
+        const maxR = maxFilledRow();
+        const lines = [];
+        for (let r = 1; r <= maxR; r++) {
+          const val = state.grid[`${r}-${v}`];
+          lines.push(val !== undefined && val !== null && String(val).trim() !== '' ? String(val) : '');
+        }
+        while (lines.length && lines[lines.length - 1] === '') lines.pop();
+        const text = lines.join('\n');
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          toast(`ก๊อปตัวเลขวาล์ว ${v} แล้ว`);
+        } catch (e) {
+          toast('ก๊อปไม่สำเร็จ');
+        }
+        document.body.removeChild(ta);
+      };
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      }
+
+      window.appExportExcel = function () {
+        const sheets = sheetCount();
+        const sum = summaryStats();
+        const label = houseLabel(state.house, state.side);
+        let html = `<html><head><meta charset="UTF-8"></head><body><h3><b>${label} • ${weekText(state.week)} • ${state.date}</b></h3>`;
+        for (let s = 0; s < sheets; s++) {
+          const start = s * ROWS_PER_SHEET + 1;
+          const end = (s + 1) * ROWS_PER_SHEET;
+          html += `<p><b>แผ่น ${s + 1}/${sheets}</b></p><table border="1" cellspacing="0" cellpadding="4"><thead><tr><th>ที่</th>`;
+          for (const v of VALVES) html += `<th>ว.${v}</th>`;
+          html += `</tr></thead><tbody>`;
+          for (let r = start; r <= end; r++) {
+            html += `<tr><td>${r}</td>`;
+            for (const v of VALVES) {
+              const raw = state.grid[`${r}-${v}`];
+              html += `<td>${raw !== undefined && raw !== null && String(raw).trim() !== '' ? String(raw) : ''}</td>`;
+            }
+            html += `</tr>`;
+          }
+          html += `</tbody></table><p>จำนวนตัว: ${sum.count} | ต่ำสุด: ${sum.min ?? '-'} | สูงสุด: ${sum.max ?? '-'} | เฉลี่ย: ${sum.avg}</p>`;
+        }
+        html += `</body></html>`;
+        const base = sanitizeBasename(state.exportFilename);
+        const filename = `${base}.xls`;
+        downloadBlob(new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' }), filename);
+        document.getElementById('exportStatus').textContent = `ส่งออก ${filename} แล้ว`;
+        toast(`ส่งออก ${filename} แล้ว`);
+      };
+
+      // Male-style A4 portrait PDF canvas renderer (no valve list in center header)
+      function renderPdfCanvas(sheetIndex, sum) {
+        const pxW = 1488;
+        const pxH = 2105;
+        const canvas = document.createElement('canvas');
+        canvas.width = pxW;
+        canvas.height = pxH;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, pxW, pxH);
+
+        const padX = 76;
+        const padTop = 26;
+        const padBottom = 26;
+        const tableW = pxW - padX * 2;
+        const label = houseLabel(state.house, state.side);
+        const wk = weekText(state.week);
+
+        // Top-left sheet circle
+        ctx.strokeStyle = '#111827';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(padX + 24, padTop + 24, 22, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#111827';
+        ctx.font = 'bold 20px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(sheetIndex + 1), padX + 24, padTop + 25);
+
+        // Bold centered header
+        ctx.font = 'bold 30px sans-serif';
+        ctx.fillText('ฟอร์มชั่งไก่ตัวเมีย', pxW / 2, padTop + 16);
+        ctx.font = 'bold 17px sans-serif';
+        ctx.fillText(`${label} • ${wk} • ${state.date}`, pxW / 2, padTop + 47);
+
+        const startRow = sheetIndex * ROWS_PER_SHEET + 1;
+        const tableTop = padTop + 74;
+        const headerH = 34;
+        const footerGap = 14;
+        const footerH = 26;
+        const rowH = (pxH - tableTop - headerH - footerGap - footerH - padBottom) / ROWS_PER_SHEET;
+        const idW = 54;
+        const valW = (tableW - idW) / VALVES.length;
+
+        ctx.fillStyle = '#E5E7EB';
+        ctx.fillRect(padX, tableTop, tableW, headerH);
+        ctx.strokeStyle = '#111827';
+        ctx.lineWidth = 2.2;
+        ctx.strokeRect(padX, tableTop, tableW, headerH);
+
+        ctx.fillStyle = '#111827';
+        ctx.font = 'bold 15px sans-serif';
+        ctx.fillText('ที่', padX + idW / 2, tableTop + headerH / 2);
+
+        VALVES.forEach((v, idx) => {
+          const x = padX + idW + idx * valW;
+          ctx.beginPath();
+          ctx.moveTo(x, tableTop);
+          ctx.lineTo(x, tableTop + headerH);
+          ctx.stroke();
+          ctx.fillText(`ว.${v}`, x + valW / 2, tableTop + headerH / 2);
+        });
+
+        for (let i = 0; i < ROWS_PER_SHEET; i++) {
+          const r = startRow + i;
+          const y = tableTop + headerH + i * rowH;
+          ctx.strokeStyle = '#111827';
+          ctx.lineWidth = 1.4;
+          ctx.strokeRect(padX, y, tableW, rowH);
+
+          ctx.fillStyle = '#111827';
+          ctx.font = 'bold 13px sans-serif';
+          ctx.fillText(String(r), padX + idW / 2, y + rowH / 2);
+
+          VALVES.forEach((v, idx) => {
+            const x = padX + idW + idx * valW;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x, y + rowH);
+            ctx.stroke();
+            const raw = state.grid[`${r}-${v}`];
+            if (raw !== undefined && raw !== null && String(raw).trim() !== '') {
+              ctx.fillText(String(raw), x + valW / 2, y + rowH / 2);
+            }
+          });
+        }
+
+        // Summary below table
+        const fy = tableTop + headerH + ROWS_PER_SHEET * rowH + footerGap + footerH / 2;
+        ctx.fillStyle = '#111827';
+        ctx.font = 'bold 16px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`จำนวนตัว: ${sum.count}`, padX, fy);
+        ctx.textAlign = 'center';
+        ctx.fillText(`ต่ำสุด: ${sum.min ?? '-'}   |   สูงสุด: ${sum.max ?? '-'}`, pxW / 2, fy);
+        ctx.textAlign = 'right';
+        ctx.fillText(`เฉลี่ย: ${sum.avg}`, pxW - padX, fy);
+
+        return canvas;
+      }
+
+      function dataUrlToBytes(dataUrl) {
+        const b64 = (dataUrl.split(',')[1] || '');
+        const bin = atob(b64);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+
+      function buildPdfBlob(pages) {
+        const pageW = 595.28;
+        const pageH = 841.89;
+        const enc = new TextEncoder();
+        const chunks = [];
+        const offsets = [0];
+        let total = 0;
+
+        const pushStr = (s) => { const b = enc.encode(s); chunks.push(b); total += b.length; };
+        const pushBytes = (b) => { chunks.push(b); total += b.length; };
+        const startObj = (id) => { offsets[id] = total; pushStr(`${id} 0 obj\n`); };
+        const endObj = () => pushStr('\nendobj\n');
+
+        const n = pages.length;
+        const pageIds = Array.from({ length: n }, (_, i) => 5 + i * 3);
+
+        pushStr('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+        startObj(1); pushStr('<< /Type /Catalog /Pages 2 0 R >>'); endObj();
+        startObj(2); pushStr(`<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${n} >>`); endObj();
+
+        for (let i = 0; i < n; i++) {
+          const pg = pages[i];
+          const imgId = 3 + i * 3;
+          const cntId = 4 + i * 3;
+          const pageId = 5 + i * 3;
+          startObj(imgId);
+          pushStr(`<< /Type /XObject /Subtype /Image /Width ${pg.width} /Height ${pg.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.bytes.length} >>\nstream\n`);
+          pushBytes(pg.bytes);
+          pushStr('\nendstream');
+          endObj();
+
+          const cmd = `q ${pageW.toFixed(2)} 0 0 ${pageH.toFixed(2)} 0 0 cm /Im${i} Do Q`;
+          startObj(cntId); pushStr(`<< /Length ${cmd.length} >>\nstream\n${cmd}\nendstream`); endObj();
+          startObj(pageId); pushStr(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW.toFixed(2)} ${pageH.toFixed(2)}] /Resources << /XObject << /Im${i} ${imgId} 0 R >> >> /Contents ${cntId} 0 R >>`); endObj();
+        }
+
+        const totalObjs = 2 + n * 3;
+        const xrefPos = total;
+        pushStr(`xref\n0 ${totalObjs + 1}\n0000000000 65535 f \n`);
+        for (let id = 1; id <= totalObjs; id++) pushStr(`${String(offsets[id] || 0).padStart(10, '0')} 00000 n \n`);
+        pushStr(`trailer\n<< /Size ${totalObjs + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
+        return new Blob(chunks, { type: 'application/pdf' });
+      }
+
+      window.appExportPdf = function () {
+        const status = document.getElementById('exportStatus');
+        try {
+          const sheets = sheetCount();
+          const sum = summaryStats();
+          const pages = [];
+          for (let s = 0; s < sheets; s++) {
+            const c = renderPdfCanvas(s, sum);
+            pages.push({ width: c.width, height: c.height, bytes: dataUrlToBytes(c.toDataURL('image/jpeg', 0.92)) });
+          }
+          const base = sanitizeBasename(state.exportFilename);
+          const name = `${base}.pdf`;
+          downloadBlob(buildPdfBlob(pages), name);
+          status.textContent = `ดาวน์โหลด ${name} (${sheets} แผ่น) แล้ว`;
+          toast(`ดาวน์โหลด ${name} แล้ว`);
+        } catch (e) {
+          status.textContent = 'สร้าง PDF ไม่สำเร็จ — เปิดหน้าต่างพิมพ์สำรองได้';
+          toast('สร้าง PDF ไม่สำเร็จ');
+        }
+      };
+
+      window.appOpenFallback = function () {
+        const sheets = sheetCount();
+        const sum = summaryStats();
+        const box = document.getElementById('fallbackPages');
+        box.innerHTML = '';
+        for (let s = 0; s < sheets; s++) {
+          const c = renderPdfCanvas(s, sum);
+          const img = document.createElement('img');
+          img.src = c.toDataURL('image/jpeg', 0.88);
+          img.style.width = '100%';
+          img.style.borderRadius = '14px';
+          img.style.border = '1.5px solid #111827';
+          img.style.marginBottom = '10px';
+          box.appendChild(img);
+        }
+        document.getElementById('fallbackModal').classList.add('open');
+      };
+
+      window.appCloseFallback = function () {
+        document.getElementById('fallbackModal').classList.remove('open');
+      };
+
+      window.appSystemPrint = function () {
+        const prevTitle = document.title;
+        const base = sanitizeBasename(state.exportFilename);
+        document.title = base;
+        window.appCloseFallback();
+        window.appGoScreen(2);
+        setTimeout(() => {
+          window.print();
+          setTimeout(() => { document.title = prevTitle; }, 1000);
+        }, 120);
+      };
+
+      // Delegated fallback for house/side/screen buttons
+      document.addEventListener('click', function (ev) {
+        const btn = ev.target.closest('[data-house],[data-side],[data-action="screen"]');
+        if (!btn) return;
+        if (btn.dataset.action === 'screen') {
+          window.appGoScreen(Number(btn.dataset.screen));
+        } else if (btn.dataset.house) {
+          window.appSelectHouse(Number(btn.dataset.house));
+        } else if (btn.dataset.side) {
+          window.appSelectSide(btn.dataset.side);
+        }
+      });
+
+      // ลงทะเบียน Service Worker สำหรับใช้งานออฟไลน์
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      // Boot safely
+      load(state.house, state.side);
+      renderHeader();
+      renderScreen1();
+    })();
+  </script>
+</body>
+</html>
