@@ -1,0 +1,27 @@
+{
+  "id": "./?app=female",
+  "name": "ฟอร์มชั่งน้ำหนักไก่ตัวเมีย",
+  "short_name": "ชั่งไก่ตัวเมีย",
+  "description": "เว็บแอปออฟไลน์สำหรับบันทึกและส่งออกน้ำหนักไก่ตัวเมียหน้าเล้า",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFDF5",
+  "theme_color": "#F59E0B",
+  "lang": "th",
+  "icons": [
+    {
+      "src": "./E11F8586-563A-4829-BC87-FE44BF07E96A.jpeg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "./E11F8586-563A-4829-BC87-FE44BF07E96A.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
